@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roll Call – The Reedley Ag Department Song</title>
+<meta name="theme-color" content="#2a120c">
+<meta property="og:title" content="Roll Call – The Reedley Ag Department Song">
+<meta property="og:image" content="cover.jpg">
+<link rel="icon" href="cover.jpg">
+<link rel="preload" href="roll-call.mp3" as="audio" type="audio/mpeg">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 1.5rem;
+    padding: max(1.25rem, env(safe-area-inset-top)) 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+    background: radial-gradient(120% 90% at 50% 0%, #6b2a17 0%, #2a120c 60%, #160907 100%);
+    color: #f6ead9;
+    font-family: Georgia, "Times New Roman", serif;
+    text-align: center;
+    -webkit-tap-highlight-color: transparent;
+    cursor: pointer;
+    user-select: none; -webkit-user-select: none;
+  }
+  .cover {
+    position: relative;
+    width: min(72vw, 300px); aspect-ratio: 1;
+    border: 0; padding: 0; border-radius: 18px; overflow: hidden;
+    background: #160907 url("cover.jpg") center / cover no-repeat;
+    box-shadow: 0 18px 50px rgba(0,0,0,.55), 0 0 0 1px rgba(246,234,217,.14);
+    cursor: pointer;
+  }
+  .cover:focus-visible { outline: 3px solid #f2b84b; outline-offset: 4px; }
+  .cover::after {
+    content: ""; position: absolute; inset: 0;
+    background: rgba(22,9,7,.45); transition: opacity .3s;
+  }
+  body.playing .cover::after { opacity: 0; }
+  .icon {
+    position: absolute; inset: 0; margin: auto; z-index: 1;
+    width: 88px; height: 88px; border-radius: 50%;
+    background: #f2b84b; color: #2a120c;
+    display: grid; place-items: center;
+    box-shadow: 0 6px 20px rgba(0,0,0,.45);
+    transition: opacity .3s, transform .3s;
+  }
+  .icon svg { width: 40px; height: 40px; fill: currentColor; }
+  body.playing .icon { opacity: 0; transform: scale(.8); }
+  body:not(.playing) .icon { animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: scale(1.08); } }
+  h1 { margin: 0; font-size: clamp(1.9rem, 9vw, 2.75rem); letter-spacing: .01em; text-wrap: balance; }
+  .sub { margin: .35rem 0 0; font-size: 1rem; color: #dcc3a4; font-style: italic; }
+  .status {
+    margin: 0; min-height: 1.4em;
+    font: 600 .8rem/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+    letter-spacing: .14em; text-transform: uppercase; color: #f2b84b;
+  }
+  .bar { width: min(72vw, 300px); height: 4px; border-radius: 2px; background: rgba(246,234,217,.18); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: #f2b84b; }
+  @media (prefers-reduced-motion: reduce) {
+    body:not(.playing) .icon { animation: none; }
+    .icon, .cover::after { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <button class="cover" id="btn" type="button" aria-label="Play Roll Call">
+    <span class="icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+    </span>
+  </button>
+
+  <div>
+    <h1>Roll Call</h1>
+    <p class="sub">The Reedley Ag Department Song</p>
+  </div>
+
+  <div class="bar" aria-hidden="true"><i id="fill"></i></div>
+  <p class="status" id="status" aria-live="polite">Loading…</p>
+
+  <audio id="song" src="roll-call.mp3" preload="auto" autoplay playsinline></audio>
+
+<script>
+(function () {
+  var song = document.getElementById('song');
+  var btn = document.getElementById('btn');
+  var status = document.getElementById('status');
+  var fill = document.getElementById('fill');
+
+  function setState() {
+    var playing = !song.paused && !song.ended;
+    document.body.classList.toggle('playing', playing);
+    btn.setAttribute('aria-label', playing ? 'Pause Roll Call' : 'Play Roll Call');
+    if (playing) status.textContent = 'Now playing · tap to pause';
+    else if (song.ended) status.textContent = 'Tap to play again';
+    else status.textContent = 'Tap anywhere to play';
+  }
+
+  function tryPlay() {
+    var p = song.play();
+    if (p && p.catch) p.catch(setState); // autoplay blocked: wait for a tap
+  }
+
+  // Start the moment the page opens. If the phone blocks sound without a tap,
+  // the whole screen becomes the play button.
+  tryPlay();
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && song.paused && song.currentTime === 0) tryPlay();
+  });
+
+  document.body.addEventListener('click', function () {
+    if (song.paused || song.ended) tryPlay(); else song.pause();
+  });
+
+  ['play', 'playing', 'pause', 'ended', 'canplay'].forEach(function (e) {
+    song.addEventListener(e, setState);
+  });
+  song.addEventListener('timeupdate', function () {
+    if (song.duration) fill.style.width = (song.currentTime / song.duration * 100) + '%';
+  });
+  song.addEventListener('error', function () {
+    status.textContent = 'Could not load the song. Check your connection.';
+  });
+
+  if ('mediaSession' in navigator && window.MediaMetadata) {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: 'Roll Call',
+      artist: 'The Reedley Ag Department',
+      artwork: [{ src: 'cover.jpg', sizes: '360x360', type: 'image/jpeg' }]
+    });
+  }
+  setState();
+})();
+</script>
+</body>
+</html>
