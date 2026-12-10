@@ -62,6 +62,11 @@
     transition: opacity .3s, transform .3s;
   }
   .icon svg { width: 40px; height: 40px; fill: currentColor; }
+  .icon svg.xmas {
+    display: none; position: absolute; inset: 0; width: 100%; height: 100%;
+    overflow: visible; filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); pointer-events: none;
+  }
+  .holiday .icon svg.xmas { display: block; }
   body.playing .icon { opacity: 0; transform: scale(.8); }
   body:not(.playing) .icon { animation: pulse 1.6s ease-in-out infinite; }
   @keyframes pulse { 50% { transform: scale(1.08); } }
@@ -87,11 +92,22 @@
 </style>
 </head>
 <body>
-  <p class="eyebrow"><b>Reedley College</b><span>Agriculture &amp; Natural Resources</span></p>
+  <p class="eyebrow"><b>Reedley College</b><span>Agriculture Department</span></p>
 
   <button class="cover" id="btn" type="button" aria-label="Play Roll Call">
     <span class="icon" aria-hidden="true">
       <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      <svg class="xmas" viewBox="0 0 88 88" aria-hidden="true">
+        <!-- snow settled on top of the button -->
+        <path fill="#fff" d="M5 23A44 44 0 0 1 83 23c1 6-4 9-8 5-3-3-7-2-8 3-1 6-8 7-10 1-1-4-6-5-8-1-2 5-9 5-11 0-2-4-6-4-8-1-3 5-10 3-10-2 0-4-5-4-7-1-3 3-9 1-8-4z"/>
+        <!-- santa hat -->
+        <g transform="translate(30 6) rotate(-16)">
+          <path fill="#d5202b" d="M-21 2C-20-26 0-42 22-36c10 3 16 12 15 22l-9-2c-1-6-4-9-8-9 1 8 2 18 1 27z"/>
+          <path fill="#a8141e" d="M20-25c4 0 7 3 8 9l-6-1z" opacity=".55"/>
+          <rect fill="#fff" x="-27" y="-4" width="54" height="13" rx="6.5"/>
+          <circle fill="#fff" cx="33" cy="-11" r="7.5"/>
+        </g>
+      </svg>
     </span>
   </button>
 
@@ -112,6 +128,10 @@
   var btn = document.getElementById('btn');
   var status = document.getElementById('status');
   var fill = document.getElementById('fill');
+
+  // Christmas hat and snow on the play button: shows through Dec 31, 2026, then turns itself off.
+  var now = new Date();
+  if (now.getFullYear() === 2026 && now.getMonth() === 11) document.body.classList.add('holiday');
 
   function setState() {
     var playing = !song.paused && !song.ended;
