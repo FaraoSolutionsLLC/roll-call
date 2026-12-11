@@ -83,6 +83,16 @@
   }
   .bar { width: min(70vw, 290px); height: 4px; border-radius: 2px; background: rgba(255,255,255,.18); overflow: hidden; }
   .bar i { display: block; height: 100%; width: 0; background: var(--orange); }
+  .dl {
+    display: inline-flex; align-items: center; gap: .5rem;
+    min-height: 44px; padding: .55rem 1.1rem;
+    border: 2px solid var(--orange); border-radius: 999px;
+    color: var(--paper); text-decoration: none;
+    font-size: .85rem; font-weight: 700; letter-spacing: .04em;
+  }
+  .dl svg { width: 18px; height: 18px; }
+  .dl:active { background: var(--orange); color: #000; }
+  .dl:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
   .foot { margin: 0; font-size: .72rem; font-weight: 800; letter-spacing: .26em; text-transform: uppercase; color: var(--paper); }
   @media (max-height: 640px) { body { gap: .9rem; } .cover { width: min(52vw, 220px); } }
   @media (prefers-reduced-motion: reduce) {
@@ -118,6 +128,10 @@
 
   <div class="bar" aria-hidden="true"><i id="fill"></i></div>
   <p class="status" id="status" aria-live="polite">Loading…</p>
+  <a class="dl" id="dl" href="roll-call.mp3" download="Roll Call - The Reedley Ag Department Song.mp3">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l-4.5-4.5M12 14l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Download the MP3
+  </a>
   <p class="foot">Go Tigers</p>
 
   <audio id="song" src="roll-call.mp3" preload="auto" autoplay playsinline></audio>
@@ -153,6 +167,9 @@
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && song.paused && song.currentTime === 0) tryPlay();
   });
+
+  // Tapping the download link should not start or pause the song.
+  document.getElementById('dl').addEventListener('click', function (e) { e.stopPropagation(); });
 
   document.body.addEventListener('click', function () {
     if (song.paused || song.ended) tryPlay(); else song.pause();
